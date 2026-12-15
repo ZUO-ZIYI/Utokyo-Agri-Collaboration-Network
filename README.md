@@ -1,4 +1,4 @@
-# utokyo-agri-collaboration-network — V1
+# Utokyo-Agri-Collaboration-Network — V1
 
 **Initial version: V1**  
 **Release date: 2026-12-01**
