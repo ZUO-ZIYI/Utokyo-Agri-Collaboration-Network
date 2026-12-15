@@ -1,22 +1,9 @@
-# Changelog
+# Grant v1.0
 
-## V1 — 2026-12-01
+First public release of the Grant add-on for Google Sheets, based on the internal `grant-v1.5` revision.
 
-Initial version for sharing the overseas collaboration analysis add-on.
-
-### Included
-
-- Google Sheets member and publication input from the existing researchmap data workflow.
-- Crossref metadata plus PubMed DOI/PMID lookup and per-author affiliations.
-- ROR institution and country matching, with Japan-affiliation exclusion.
-- Per-researcher results, separate rows for multiple institutions, incremental inserts and duplicate prevention.
-- English result headers, review diagnostics, caching and request limits.
-- English introduction, installation guide and input/output documentation.
-
-### Limitations of V1
-
-V1's data sources and lookup flow do not provide complete author affiliations for every paper. Missing and ambiguous records remain under review. Further metadata or permitted publisher/full-text sources must be evaluated before extending coverage.
-
-### Validation
-
-Underlying logic: 31 synthetic tests and separate live GAS verification on 2026-11-30, including a repeat run without new duplicate rows. V1 changes the release label and documentation only; it does not add another metadata source or change the analysis behavior.
+- Match Researchmap grants against KAKEN, JST Project DB, and SATREPS and retain the source links and available official project text.
+- Analyze overseas fieldwork, collaboration, and institutional or resource contributions with Gemini 3.5 Flash-Lite. Use Researchmap descriptions or titles when official summaries are unavailable.
+- Validate quotes against the source material, record evidence provenance, and correct rejected evidence through bounded follow-up requests.
+- Generate FY2022–FY2026 PI and Co-I summaries plus country, institution, and project details. Apply matching styles from Collaboration tabs when available.
+- Include a fictional workbook, CSV inputs, and offline smoke checks. Each installation uses its own Gemini API key stored in Apps Script Script properties.

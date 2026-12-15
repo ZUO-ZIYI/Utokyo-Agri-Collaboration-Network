@@ -1,0 +1,12 @@
+.env
+.env.*
+.clasp.json
+.clasprc.json
+node_modules/
+credentials.json
+secrets.json
+*.pem
+*.key
+*.log
+.DS_Store
+Thumbs.db
