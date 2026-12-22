@@ -1,74 +1,24 @@
-# Utokyo-Agri-Collaboration-Network — V1
+# UTokyo Agricultural Collaboration Network
 
-**Initial version: V1**  
-**Release date: 2026-12-01**
+**publication-v1.4** is a Google Apps Script for Google Sheets. It summarizes overseas coauthorship from researchmap publications by researcher, year, collaborator, country and institution. The default window covers the current year through today and the four preceding calendar years.
 
-A Google Apps Script add-on that organizes overseas coauthors and their institutions from paper metadata. It reads a member list and publication records in Google Sheets, then uses Crossref, PubMed and ROR to build results for each listed researcher.
+## New in v1.4
 
-## Background
+Two reports show how each researcher’s papers connect to the Japan International Cooperation Agency (JICA) and the Japan International Research Center for Agricultural Sciences (JIRCAS).
 
-This add-on extends the researchmap data workflow used in the ARC-BRES SNS project. The original researchmap importer prepares the member and publication sheets. This repository contains the collaboration analysis module; it does not include the original SNS program. The module can also run with equivalent input sheets prepared by the user, without the full SNS program. Collaboration analysis runs separately and does not publish social media posts. It does not require Meta, Gemini or GitHub credentials.
+| Metric | What counts for each institution |
+| --- | --- |
+| Affiliation Papers | A coauthor lists the institution, including its offices in Japan or abroad. |
+| Funding Papers | Crossref or OpenAlex lists the institution as a funder. |
+| Combined Papers | Either or both conditions apply. Each DOI counts once. |
 
-## Workflow
-
-researchmap → Google Sheets (`test` + `published_papers`) → DOI / PMID → Crossref + PubMed → author affiliations → ROR institution and country matching → results and review items
-
-## Main features
-
-- Analyze papers published in the rolling last five years.
-- Group results by the listed researcher and sort newly inserted records by paper date.
-- Exclude an author on a paper if any reported affiliation is in Japan.
-- Save each author's institution in a separate row.
-- Reuse cached queries and insert missing records without duplicating saved results.
-- Keep missing, conflicting or unclear records in a checks sheet.
-
-The analysis describes affiliations reported for each paper, not nationality, current residence or a complete record of all appointments. A result row is a researcher–paper–author–institution record, not one unique collaborator.
+Open `Collaboration_Target_Institutions` for five-year and annual counts. Use `Collaboration_Target_Evidence` to check the DOI, evidence type and source links. A paper supported only through funding counts toward Funding and Combined. Overseas coauthorship still depends on author affiliations.
 
 ## Quick start
 
-1. Prepare populated `test` and `published_papers` sheets with the required headers.
-2. Open the target spreadsheet, then choose **Extensions → Apps Script**.
-3. Add `Collaboration.gs` as a new script file and save it.
-4. Run `checkOverseasCollaborationInput` to check the input.
-5. Run `updateOverseasCollaborations`; complete Google authorization if prompted.
-6. Read `Collaboration` and `Collaboration_Checks`. If a status contains `PENDING`, run the analysis again later.
+1. Prepare the `test` roster and `published_papers` tabs. For a new spreadsheet, see [setup](USAGE.md).
+2. Open **Extensions → Apps Script**. Add or replace [Collaboration.gs](Collaboration.gs) and save. Keep one copy of the module.
+3. Run `checkOverseasCollaborationInput`, then `updateOverseasCollaborations`.
+4. If the final `pending` count is positive, rerun the update after any service backoff. The script reuses cached results. Review `Collaboration_Checks` for gaps even when `pending` reaches zero.
 
-No API key is required by this module. It does not install a timer; importing new papers does not itself run collaboration analysis.
-
-- [Detailed use](docs/USAGE.md)
-- [Input, output and status fields](docs/DATA_FORMAT.md)
-- [Version history](CHANGELOG.md)
-
-## Limitations of V1
-
-**V1 cannot retrieve complete author and affiliation information for every paper using Crossref, PubMed and ROR alone.** In tests of the current dataset, some author affiliations were still missing or could not be matched with enough confidence.
-
-- **Source coverage:** Crossref and PubMed may lack a paper or its author-level affiliations.
-- **Different roles:** ROR helps identify institutions and countries; it does not supply missing author-to-institution links.
-- **Matching uncertainty:** Names, ORCIDs, institution text and author lists may be incomplete or inconsistent.
-- **Corrections:** Linked corrections or retractions require review. V1 does not automatically apply a corrigendum to the original record.
-- **Classification limits:** No usable affiliation does not mean no overseas cooperation. Reported affiliations may omit appointments.
-- **Execution limits:** Google Apps Script execution limits and provider rate limits may require several manual runs.
-
-Unresolved cases remain in `Collaboration_Checks` and are not automatically added as confirmed overseas results. If new evidence conflicts with a saved result, its review status can be marked `REVIEW_REQUIRED_PUBMED` while the original data are retained. Review flagged rows before using them in statistics.
-
-## Next steps
-
-Evaluate additional metadata sources and permitted publisher or full-text sources to recover missing affiliations. Check DOI identity and author-to-institution links, keep source evidence, and retain manual review where the evidence is incomplete. Adding a new source is planned work, not a V1 feature or a guarantee of full coverage.
-
-## Validation and privacy
-
-The underlying analysis logic passed 31 synthetic tests and separate live GAS checks on 2026-11-30. A repeat live run added no duplicate rows. These checks do not prove complete metadata coverage or error-free institution matching. V1 changes the release label and documentation, not the analysis logic.
-
-This release contains no real member list, account credentials or Script Properties export. Users prepare and authorize their own spreadsheet. Do not include private input sheets or credentials when sharing a copy.
-
-## Data source documentation
-
-- [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)
-- [NLM E-utilities](https://www.nlm.nih.gov/dataguide/eutilities/how_eutilities_works.html)
-- [PubMed author affiliation XML](https://dtd.nlm.nih.gov/ncbi/pubmed/doc/out/230101/el-AffiliationInfo.html)
-- [ROR affiliation matching](https://ror.readme.io/docs/api-affiliation)
-
-## Feedback
-
-When reporting a problem, provide the V1 version label, function name, error or status, and a non-sensitive DOI example if available. Do not post credentials or a private member list.
+[Input columns and counting rules](DATA_FORMAT.md) · [Changelog](CHANGELOG.md)

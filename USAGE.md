@@ -1,36 +1,39 @@
-# Using V1
+# Using publication-v1.4
 
-## Prepare the input
+## Upgrade from v1.3
 
-Use a Google spreadsheet containing populated `test` and `published_papers` tabs. The original researchmap importer can prepare these tabs. Alternatively, prepare equivalent data using the [required fields](DATA_FORMAT.md). This add-on does not itself fetch researchmap records or create the two input tabs.
+1. Open the spreadsheet containing `test` and `published_papers`. Select **Extensions → Apps Script**.
+2. Replace the contents of the existing collaboration file with [Collaboration.gs](Collaboration.gs). Save the project. Keep the existing researchmap importer and a single copy of the collaboration module.
+3. Run `checkOverseasCollaborationInput` to check the roster, eligible paper count and date range. This step reads the spreadsheet locally within Apps Script.
+4. Run `updateOverseasCollaborations` and complete any Google authorization prompts. The **Social media → Update collaborations** menu runs the same function when the bundled importer is installed.
 
-## Install and run
+The update creates the two JICA and JIRCAS reports automatically. It refreshes older Crossref and OpenAlex cache records that lack funder fields in batches. Leave `_Collaboration_Cache` in place between runs. Historical overseas affiliation rows stay in `Collaboration`.
 
-1. Open the target Google spreadsheet and select **Extensions → Apps Script**.
-2. Add a script file named `Collaboration`, paste the full contents of `Collaboration.gs`, and save it. If an older Collaboration file is present, replace that file; do not keep two copies of the same functions.
-3. Use the V8 runtime. An existing Apps Script manifest with explicit scopes needs spreadsheet access and `script.external_request` for this module. The original SNS project's broader manifest does not need to be copied into a separate analysis project.
-4. Select and run `checkOverseasCollaborationInput`. It checks the input and logs member and paper counts without calling external metadata APIs.
-5. Select and run `updateOverseasCollaborations`. Complete Google authorization if requested. Review the permissions on the actual Google page.
-6. Read the result and checks tabs. A `PENDING` status means some requests are waiting for the next batch or for service backoff; run the same function again later.
+## Start with a new spreadsheet
 
-## Read the output
+Use a spreadsheet-bound Apps Script project with the V8 runtime. Choose one way to prepare the inputs.
 
-- `Collaboration`: one listed researcher, paper, author and institution per row. Multiple institutions use separate rows.
-- `Collaboration_Checks`: exclusions, missing information, unresolved records and one summary per listed researcher. This tab is refreshed on each run.
-- `_Collaboration_Cache`: hidden metadata and retry cache. It contains no API credentials.
+- **Existing data** — Populate the two tabs using the [required headers](DATA_FORMAT.md). Add [Collaboration.gs](Collaboration.gs) to the project.
+- **researchmap import** — Add [code_v1.1.gs](code_v1.1.gs) and [Collaboration.gs](Collaboration.gs) as separate files in the same project. Save and reload the spreadsheet. Choose **Social media → Initialize this spreadsheet**, populate the `test` roster, then choose **Social media → Update researchmap**.
 
-The result table keeps saved records and inserts missing ones. A saved row represents a listed researcher, paper, author and institution; the row count is not a unique collaborator count. Saved results outside the current five-year input window are retained. Review-status flags can be updated when new PubMed evidence conflicts with an existing row; other historical fields are retained for review.
+Run the input check and update described above. The collaboration module uses spreadsheet access and external requests. If you use an OpenAlex key, store it under **Project Settings → Script properties** as `OPENALEX_API_KEY`.
 
-## Updating later
+## Read the results
 
-Update the member and paper input first, then manually run `updateOverseasCollaborations` again. V1 installs no timer and makes no social media publishing requests. Keep permanent manual annotations in a separate sheet because the checks tab is refreshed.
+| Tab | What to look for |
+| --- | --- |
+| `Collaboration_Target_Institutions` | Two rows per researcher, one each for JICA and JIRCAS. Read the three period totals first, then the yearly columns. |
+| `Collaboration_Target_Evidence` | Filter by researcher, institution and DOI. The evidence type identifies a coauthor affiliation or a funding record. |
+| `Collaboration_Summary` | Overseas coauthorship totals, rates and annual metrics by researcher. |
+| `Collaboration_By_Collaborator`, `Collaboration_By_Country`, `Collaboration_By_Institution` | Overseas collaboration breakdowns for each researcher. |
+| `Collaboration_Shared_Collaborators` | Overseas coauthors connected to at least two roster members. Check `Identity Basis` for provisional links. |
+| `Collaboration` | Saved overseas coauthor records and source evidence. |
+| `Collaboration_Checks` | Pending queries, exclusions and evidence requiring review. |
 
-## Common situations
+## Continue a batch
 
-- **Another script is running**: wait for the current execution to finish; avoid starting overlapping runs.
-- **No paper data**: prepare `published_papers` using the importer or the documented format.
-- **Zero new rows**: existing rows may already be saved, or no additional author meets the evidence requirements. Read the member summary and checks.
-- **Missing affiliation**: a name was found but no usable affiliation was available from the queried metadata. This does not establish that the person has no overseas affiliation.
-- **Correction or identity review**: inspect the original paper and linked notice or source record before adding or using the result.
+Read the final, project-wide `pending` field in the execution log. It counts pending check entries. One DOI can generate several entries. If the count is positive, rerun `updateOverseasCollaborations`. When a service reports a rate limit, wait for the retry window shown in the checks or cache.
 
-For V1's coverage limits and future work, see the [README](../README.md).
+At `pending = 0`, review `TARGET_EVIDENCE_REVIEW` and other unresolved statuses. A zero count for an institution means the available metadata yielded no match. Funding mentioned only in full-text acknowledgments can be missed.
+
+The log field `targetEvidenceRows` counts evidence rows. Use `Combined Papers` for distinct papers per researcher and institution. Keep annotations in a separate tab because the script regenerates the reports and checks.
