@@ -1,22 +1,12 @@
 # Changelog
 
-## V1 — 2026-12-01
+## ORCID v1.0
 
-Initial version for sharing the overseas collaboration analysis add-on.
+First standalone ORCID collection release for the UTokyo Agri Collaboration Network.
 
-### Included
+- Added a two-column roster and ten dedicated output tabs.
+- Imported public profile, affiliation, funding and work summaries.
+- Added resumable batches, row validation and per-researcher import status.
+- Preserved previous records when a lookup fails.
 
-- Google Sheets member and publication input from the existing researchmap data workflow.
-- Crossref metadata plus PubMed DOI/PMID lookup and per-author affiliations.
-- ROR institution and country matching, with Japan-affiliation exclusion.
-- Per-researcher results, separate rows for multiple institutions, incremental inserts and duplicate prevention.
-- English result headers, review diagnostics, caching and request limits.
-- English introduction, installation guide and input/output documentation.
-
-### Limitations of V1
-
-V1's data sources and lookup flow do not provide complete author affiliations for every paper. Missing and ambiguous records remain under review. Further metadata or permitted publisher/full-text sources must be evaluated before extending coverage.
-
-### Validation
-
-Underlying logic: 31 synthetic tests and separate live GAS verification on 2026-11-30, including a repeat run without new duplicate rows. V1 changes the release label and documentation only; it does not add another metadata source or change the analysis behavior.
+The researchmap workflow and collaboration analysis remain in [publication-v1.4](https://github.com/ZUO-ZIYI/utokyo-agri-collaboration-network/tree/publication-v1.4).

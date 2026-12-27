@@ -1,36 +1,25 @@
-# Using V1
+# Using the ORCID importer
 
-## Prepare the input
+## First run
 
-Use a Google spreadsheet containing populated `test` and `published_papers` tabs. The original researchmap importer can prepare these tabs. Alternatively, prepare equivalent data using the [required fields](DATA_FORMAT.md). This add-on does not itself fetch researchmap records or create the two input tabs.
+1. Open your Google Sheet and select **Extensions → Apps Script**.
+2. Paste [ORCID_Import.gs](ORCID_Import.gs) into one script file and save. Replace any previous copy of this importer to avoid duplicate functions.
+3. Run `initializeOrcid` and authorize the script when prompted. It creates one roster and ten output tabs under the `orcid-` prefix.
+4. In `orcid-test`, add one researcher per row below the headers. Use a full ORCID profile URL or a hyphenated iD and the English name you want to display. Verify that the link belongs to the researcher. The script does not match names to profiles.
+5. Run `updateOrcidData`. No separate researchmap script is required.
 
-## Install and run
+The script requests public records from `https://pub.orcid.org/v3.0/{id}/record`. It sends a bearer token only if you set the optional script property `ORCID_READ_PUBLIC_TOKEN`. Keep credentials out of the source and spreadsheet.
 
-1. Open the target Google spreadsheet and select **Extensions → Apps Script**.
-2. Add a script file named `Collaboration`, paste the full contents of `Collaboration.gs`, and save it. If an older Collaboration file is present, replace that file; do not keep two copies of the same functions.
-3. Use the V8 runtime. An existing Apps Script manifest with explicit scopes needs spreadsheet access and `script.external_request` for this module. The original SNS project's broader manifest does not need to be copied into a separate analysis project.
-4. Select and run `checkOverseasCollaborationInput`. It checks the input and logs member and paper counts without calling external metadata APIs.
-5. Select and run `updateOverseasCollaborations`. Complete Google authorization if requested. Review the permissions on the actual Google page.
-6. Read the result and checks tabs. A `PENDING` status means some requests are waiting for the next batch or for service backoff; run the same function again later.
+## Continue or refresh
 
-## Read the output
+Each run processes up to 30 researchers and stops starting new requests after about 160 seconds. Rerun the same function while `remaining` is positive. Changing the valid roster or its order resets the starting position. Running again after completion starts a fresh cycle.
 
-- `Collaboration`: one listed researcher, paper, author and institution per row. Multiple institutions use separate rows.
-- `Collaboration_Checks`: exclusions, missing information, unresolved records and one summary per listed researcher. This tab is refreshed on each run.
-- `_Collaboration_Cache`: hidden metadata and retry cache. It contains no API credentials.
+A successful lookup replaces that researcher’s output. Failed lookups retain previous data and update the log. Removing a researcher from the roster does not delete past results. Keep manual notes in separate tabs.
 
-The result table keeps saved records and inserts missing ones. A saved row represents a listed researcher, paper, author and institution; the row count is not a unique collaborator count. Saved results outside the current five-year input window are retained. Review-status flags can be updated when new PubMed evidence conflicts with an existing row; other historical fields are retained for review.
+## Check results
 
-## Updating later
+- **Skipped rows** appear in the Apps Script execution log. Check for empty or invalid links, conflicting hyperlink targets, missing names and duplicate iDs. The first valid entry for each iD is used.
+- **Failed requests** appear in `orcid-import_log`. Zero remaining means the cycle ended. Check for errors before using the data.
+- **Paused batch** means a request returned HTTP 401, 403, 429 or 503. Check access for 401 or 403, or wait before retrying for 429 or 503. The next run retries that researcher.
 
-Update the member and paper input first, then manually run `updateOverseasCollaborations` again. V1 installs no timer and makes no social media publishing requests. Keep permanent manual annotations in a separate sheet because the checks tab is refreshed.
-
-## Common situations
-
-- **Another script is running**: wait for the current execution to finish; avoid starting overlapping runs.
-- **No paper data**: prepare `published_papers` using the importer or the documented format.
-- **Zero new rows**: existing rows may already be saved, or no additional author meets the evidence requirements. Read the member summary and checks.
-- **Missing affiliation**: a name was found but no usable affiliation was available from the queried metadata. This does not establish that the person has no overseas affiliation.
-- **Correction or identity review**: inspect the original paper and linked notice or source record before adding or using the result.
-
-For V1's coverage limits and future work, see the [README](../README.md).
+Public profiles may be incomplete. An empty output does not establish that a researcher has no publications or grants. The original collaboration script expects different input tabs and needs adaptation before use.
